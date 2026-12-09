@@ -1,6 +1,6 @@
 # maintenance-triage
 
-> **Status:** Active
+> **Status:** Locally verified · synthetic maintenance reports · no public deployment
 
 A bounded LLM workflow that classifies messy biomedical equipment maintenance reports into a controlled routing schema for hospital operations.
 
@@ -16,6 +16,36 @@ It identifies:
 The system does not diagnose patients, recommend treatment, determine patient acuity, or decide whether a device is clinically safe to use. Urgency refers only to equipment and workflow impact.
 
 See [`JOB-CARD.md`](./JOB-CARD.md) for the locked job contract.
+
+## Evidence at a Glance
+
+| Claim | Evidence | Type |
+|---|---|---|
+| Routes reports to the correct team | 8/8 `assigned_team` on the eight-case suite, single run on `openrouter/free`, 27 Aug 2026 | Local evaluation, synthetic cases |
+| Retry, timeout and cancellation paths behave as designed | 15/15 unit tests passing (`npm test`, Node 26.13.1, 10 Dec 2026) | Local verification |
+| Agent behaviour on a wider triage task | Three-run capstone evaluation on 14 synthetic reports, with trajectories and diagnosis: [biomedical-maintenance-triage](https://github.com/arapkirui513-hub/biomedical-maintenance-triage) | Companion evaluation repo |
+| Write-up | [Case study on kevin-kirui.vercel.app](https://kevin-kirui.vercel.app/work/maintenance-triage) | Portfolio |
+
+Not claimed: production deployment, real hospital data, or any clinical or device-safety decision. The output is a routing suggestion for a maintenance team; below 0.5 confidence the report goes to biomedical engineering for a person to assess, with its urgency kept.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[POST /maintenance-triage] --> B{Zod input validation}
+    B -- invalid --> E400[400 invalid_input]
+    B -- valid --> K{LLM kill switch}
+    K -- off --> S[503 llm_disabled<br/>refuses to guess]
+    K -- on --> C[OpenRouter call<br/>15 s timeout, transport retries]
+    C --> P[Parse + Zod output schema]
+    P -- fails --> R[One repair attempt]
+    R -- fails --> Q[Quarantine log + 422]
+    P -- ok --> CP[Confidence policy<br/>below 0.5: route to biomedical engineering,<br/>urgency preserved]
+    R -- ok --> CP
+    CP --> OK[200 routing decision]
+    C -. usage .-> L[Cost and usage log]
+    D[60 s workflow deadline<br/>AbortController] -. aborts .-> C
+```
 
 ---
 
@@ -472,6 +502,10 @@ The implementation is intentionally bounded, but these areas would be worth impr
 2. **Provider-specific dollar accounting:** completion logging captures model, token usage and duration, but it does not calculate provider-specific dollar cost for paid models. Cost estimation for a non-free deployment remains an external calculation based on the applicable model's pricing.
 
 3. **Run-to-run variance on `openrouter/free`:** because the free router selects among different underlying models per request, the eval score and exact wording can vary between runs even at temperature 0. A pinned model would remove this variable but would also remove the zero-cost testing this project relies on.
+
+4. **Small evaluation set:** eight hand-written synthetic cases show the routing contract works; they do not estimate accuracy on real maintenance traffic.
+
+5. **No public deployment:** the endpoint runs locally. There is no hosted demo, uptime record or load test.
 
 These limitations are documented rather than hidden.
 
