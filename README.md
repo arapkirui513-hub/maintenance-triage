@@ -24,7 +24,7 @@ See [`JOB-CARD.md`](./JOB-CARD.md) for the locked job contract.
 | Routes reports to the correct team | 8/8 `assigned_team` on the eight-case suite, single run on `openrouter/free`, 27 Aug 2026 | Local evaluation, synthetic cases |
 | Retry, timeout and cancellation paths behave as designed | 15/15 unit tests passing (`npm test`, Node 26.13.1, 10 Dec 2026) | Local verification |
 | Agent behaviour on a wider triage task | Three-run capstone evaluation on 14 synthetic reports, with trajectories and diagnosis: [biomedical-maintenance-triage](https://github.com/arapkirui513-hub/biomedical-maintenance-triage) | Companion evaluation repo |
-| Write-up | [Case study on kevin-kirui.vercel.app](https://kevin-kirui.vercel.app/work/maintenance-triage) | Portfolio |
+| Write-up | [Case study on kevinkirui.engineer](https://kevinkirui.engineer/work/maintenance-triage) | Portfolio |
 
 Not claimed: production deployment, real hospital data, or any clinical or device-safety decision. The output is a routing suggestion for a maintenance team; below 0.5 confidence the report goes to biomedical engineering for a person to assess, with its urgency kept.
 
