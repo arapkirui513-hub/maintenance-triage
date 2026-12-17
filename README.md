@@ -1,5 +1,7 @@
 # maintenance-triage
 
+[![CI](https://github.com/arapkirui513-hub/maintenance-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/arapkirui513-hub/maintenance-triage/actions/workflows/ci.yml)
+
 > **Status:** Locally verified · synthetic maintenance reports · no public deployment
 
 A bounded LLM workflow that classifies messy biomedical equipment maintenance reports into a controlled routing schema for hospital operations.
